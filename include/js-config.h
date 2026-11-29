@@ -49,9 +49,6 @@
    entirely too much GC.  */
 /* #undef JS_GC_ZEAL */
 
-/* Define to 1 if SpiderMonkey should use small chunks. */
-/* #undef JS_GC_SMALL_CHUNK_SIZE */
-
 /* Define to 1 to perform extra assertions and heap poisoning. */
 /* #undef JS_CRASH_DIAGNOSTICS */
 
@@ -61,9 +58,6 @@
 /* Define to 1 if SpiderMonkey is in PUNBOX64 mode. */
 #define JS_PUNBOX64 1
 
-/* Define to 1 if SpiderMonkey should support SmooshMonkey parser. */
-/* #undef JS_ENABLE_SMOOSH */
-
 /* Experimental WASM features */
 /* #undef ENABLE_WASM_EXCEPTIONS */
 /* #undef ENABLE_WASM_FUNCTION_REFERENCES */
@@ -71,7 +65,7 @@
 #define ENABLE_WASM_SIMD 1
 
 /* MOZILLA JSAPI version number components */
-#define MOZJS_MAJOR_VERSION 115
-#define MOZJS_MINOR_VERSION 33
+#define MOZJS_MAJOR_VERSION 140
+#define MOZJS_MINOR_VERSION 17
 
 #endif /* js_config_h */

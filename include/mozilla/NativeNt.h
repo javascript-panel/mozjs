@@ -13,6 +13,7 @@
 #include <winternl.h>
 
 #include <algorithm>
+#include <type_traits>
 #include <utility>
 
 #include "mozilla/ArrayUtils.h"
@@ -93,6 +94,11 @@ VOID NTAPI RtlAcquireSRWLockShared(PSRWLOCK aLock);
 VOID NTAPI RtlReleaseSRWLockExclusive(PSRWLOCK aLock);
 VOID NTAPI RtlReleaseSRWLockShared(PSRWLOCK aLock);
 
+NTSTATUS NTAPI RtlSleepConditionVariableSRW(
+    PCONDITION_VARIABLE aConditionVariable, PSRWLOCK aSRWLock,
+    PLARGE_INTEGER aTimeOut, ULONG aFlags);
+VOID NTAPI RtlWakeAllConditionVariable(PCONDITION_VARIABLE aConditionVariable);
+
 ULONG NTAPI RtlNtStatusToDosError(NTSTATUS aStatus);
 VOID NTAPI RtlSetLastWin32Error(DWORD aError);
 DWORD NTAPI RtlGetLastWin32Error();
@@ -102,6 +108,13 @@ VOID NTAPI RtlRunOnceInitialize(PRTL_RUN_ONCE aRunOnce);
 NTSTATUS NTAPI NtReadVirtualMemory(HANDLE aProcessHandle, PVOID aBaseAddress,
                                    PVOID aBuffer, SIZE_T aNumBytesToRead,
                                    PSIZE_T aNumBytesRead);
+
+NTSTATUS NTAPI NtDuplicateObject(HANDLE aSourceProcessHandle,
+                                 HANDLE aSourceHandle,
+                                 HANDLE aTargetProcessHandle,
+                                 PHANDLE aTargetHandle,
+                                 ACCESS_MASK aDesiredAccess,
+                                 ULONG aHandleAttributes, ULONG aOptions);
 
 NTSTATUS NTAPI LdrLoadDll(PWCHAR aDllPath, PULONG aFlags,
                           PUNICODE_STRING aDllName, PHANDLE aOutHandle);
@@ -538,6 +551,27 @@ struct CodeViewRecord70 {
   char pdbFileName[1];
 };
 
+// The size of the object that T points at, used to bounds-check a pointer
+// against the mapped image.
+//
+// void and function pointees have no meaningful compile-time extent (the
+// former is opaque and the latter is machine code) so they fall back to a
+// one-byte "this address is inside the image" check, which is all the caller
+// can meaningfully assert.
+template <typename T>
+constexpr size_t PointeeSize() {
+  static_assert(std::is_pointer_v<T>,
+                "RVAToPtr and friends resolve an RVA to a pointer, so T must "
+                "be a pointer type");
+
+  using Pointee = std::remove_pointer_t<T>;
+  if constexpr (std::is_void_v<Pointee> || std::is_function_v<Pointee>) {
+    return 1;
+  } else {
+    return sizeof(Pointee);
+  }
+}
+
 class MOZ_RAII PEHeaders final {
   /**
    * This structure is documented on MSDN as VS_VERSIONINFO, but is not present
@@ -549,7 +583,7 @@ class MOZ_RAII PEHeaders final {
     WORD wLength;
     WORD wValueLength;
     WORD wType;
-    WCHAR szKey[16];  // ArrayLength(L"VS_VERSION_INFO")
+    WCHAR szKey[16];  // std::size(L"VS_VERSION_INFO")
     // Additional data goes here, aligned on a 4-byte boundary
   };
 
@@ -618,23 +652,51 @@ class MOZ_RAII PEHeaders final {
   }
 
   /**
-   * This overload computes a result by adding aRva to aBase, but also ensures
+   * This overload computes a result by adding aRva to aBase and ensures
    * that the resulting pointer falls within the bounds of this binary's memory
    * mapping.
    */
-  template <typename T, typename R>
+  template <typename T, typename R, size_t Size = PointeeSize<T>()>
   T RVAToPtr(void* aBase, R aRva) const {
     if (!mImageLimit) {
       return nullptr;
     }
 
+    // aBase is not always the image base (some callers resolve offsets that
+    // are relative to a resource directory or to the optional header), so
+    // convert back to an image-relative RVA before bounds checking.
+    char* imageBase = reinterpret_cast<char*>(mMzHeader);
     char* absAddress = reinterpret_cast<char*>(aBase) + aRva;
-    if (absAddress < reinterpret_cast<char*>(mMzHeader) ||
-        absAddress > reinterpret_cast<char*>(mImageLimit)) {
+    if (absAddress < imageBase) {
       return nullptr;
     }
 
-    return reinterpret_cast<T>(absAddress);
+    return RVAToPtrChecked<T>(static_cast<uintptr_t>(absAddress - imageBase),
+                              Size);
+  }
+
+  /**
+   * Like RVAToPtr, but ensures that the whole range [aRva, aRva + aSize) --
+   * not just its first byte -- falls within the bounds of this binary's memory
+   * mapping. Use this whenever the caller is going to dereference more than a
+   * single byte at the resulting address.
+   */
+  template <typename T, typename R>
+  T RVAToPtrChecked(R aRva, size_t aSize) const {
+    if (!mImageLimit || !aSize) {
+      return nullptr;
+    }
+
+    uintptr_t base = reinterpret_cast<uintptr_t>(mMzHeader);
+    // mImageLimit points at the last valid byte of the mapping.
+    uintptr_t available = reinterpret_cast<uintptr_t>(mImageLimit) - base + 1u;
+
+    uintptr_t rva = static_cast<uintptr_t>(aRva);
+    if (rva >= available || aSize > available - rva) {
+      return nullptr;
+    }
+
+    return reinterpret_cast<T>(base + rva);
   }
 
   Maybe<Range<const uint8_t>> GetBounds() const {
@@ -908,6 +970,12 @@ class MOZ_RAII PEHeaders final {
                                     IMAGE_SCN_MEM_READ);
   }
 
+  // There may be other data sections in the binary besides .data
+  Maybe<Span<const uint8_t>> GetDataSectionInfo() const {
+    return FindSection(".data", IMAGE_SCN_CNT_INITIALIZED_DATA |
+                                    IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE);
+  }
+
   static bool IsValid(PIMAGE_IMPORT_DESCRIPTOR aImpDesc) {
     return aImpDesc && aImpDesc->OriginalFirstThunk != 0;
   }
@@ -925,16 +993,45 @@ class MOZ_RAII PEHeaders final {
   }
 
   const CodeViewRecord70* GetPdbInfo() const {
-    PIMAGE_DEBUG_DIRECTORY debugDirectory =
-        GetImageDirectoryEntry<PIMAGE_DEBUG_DIRECTORY>(
-            IMAGE_DIRECTORY_ENTRY_DEBUG);
+    PIMAGE_DATA_DIRECTORY dirEntry =
+        GetImageDirectoryEntryPtr(IMAGE_DIRECTORY_ENTRY_DEBUG);
+    if (!dirEntry || dirEntry->Size < sizeof(IMAGE_DEBUG_DIRECTORY)) {
+      return nullptr;
+    }
+
+    auto debugDirectory = RVAToPtrChecked<PIMAGE_DEBUG_DIRECTORY>(
+        dirEntry->VirtualAddress, sizeof(IMAGE_DEBUG_DIRECTORY));
     if (!debugDirectory) {
       return nullptr;
     }
 
-    const CodeViewRecord70* debugInfo =
-        RVAToPtr<CodeViewRecord70*>(debugDirectory->AddressOfRawData);
-    return (debugInfo && debugInfo->signature == 'SDSR') ? debugInfo : nullptr;
+    // The record needs to be big enough for the fixed-size fields plus at
+    // least the null terminator of pdbFileName.
+    constexpr size_t kMinRecordSize =
+        offsetof(CodeViewRecord70, pdbFileName) + 1;
+    if (debugDirectory->SizeOfData < kMinRecordSize) {
+      return nullptr;
+    }
+
+    auto debugInfo = RVAToPtrChecked<const CodeViewRecord70*>(
+        debugDirectory->AddressOfRawData, debugDirectory->SizeOfData);
+    if (!debugInfo || debugInfo->signature != 'SDSR') {
+      return nullptr;
+    }
+
+    // Callers treat pdbFileName as a C string, so it must be terminated inside
+    // the record.
+    const size_t nameCapacity =
+        debugDirectory->SizeOfData - offsetof(CodeViewRecord70, pdbFileName);
+    for (size_t i = 0; i < nameCapacity; ++i) {
+      if (!debugInfo->pdbFileName[i]) {
+        // terminated, so succeed
+        return debugInfo;
+      }
+    }
+
+    // not terminated, so fail
+    return nullptr;
   }
 
  private:
@@ -1019,8 +1116,8 @@ class MOZ_RAII PEHeaders final {
 
     const wchar_t kVersionInfoKey[] = L"VS_VERSION_INFO";
     if (::RtlCompareMemory(aVerInfo->szKey, kVersionInfoKey,
-                           ArrayLength(kVersionInfoKey)) !=
-        ArrayLength(kVersionInfoKey)) {
+                           std::size(kVersionInfoKey)) !=
+        std::size(kVersionInfoKey)) {
       return nullptr;
     }
 
@@ -1242,59 +1339,6 @@ class MOZ_RAII PEExportSection {
     return rvaToFunction;
   }
 
-  BOOL ReplaceExportNameTableEntry(const char* aFunctionNameASCII,
-                                   const char* aReplFunctionNameASCII) const {
-    if (!*this || !aFunctionNameASCII || !aReplFunctionNameASCII) {
-      return FALSE;
-    }
-
-    struct NameTableComparator {
-      NameTableComparator(const PEExportSection<MMPolicy>& aExportSection,
-                          const char* aTarget)
-          : mExportSection(aExportSection),
-            mTargetName(aTarget),
-            mTargetNamelength(StrlenASCII(aTarget)) {}
-
-      int operator()(DWORD aRVAToString) const {
-        mozilla::interceptor::TargetObjectArray<MMPolicy, char> itemString(
-            mExportSection.mMMPolicy, mExportSection.mImageBase + aRVAToString,
-            mTargetNamelength + 1);
-        return StrcmpASCII(mTargetName, itemString[0]);
-      }
-
-      const PEExportSection<MMPolicy>& mExportSection;
-      const char* mTargetName;
-      size_t mTargetNamelength;
-    };
-
-    const NameTableComparator comp(*this, aFunctionNameASCII);
-
-    size_t match;
-    if (!mExportNameTable.BinarySearchIf(comp, &match)) {
-      return FALSE;
-    }
-
-    const DWORD* rvaToString = mExportNameTable[match];
-    if (!rvaToString) {
-      return FALSE;
-    }
-
-    auto replNameLen = StrlenASCII(aReplFunctionNameASCII);
-    char* namePtr = reinterpret_cast<char*>(mImageBase + *rvaToString);
-    if (StrlenASCII(namePtr) < replNameLen) {
-      return FALSE;
-    }
-
-    auto replNameLenIncNull = replNameLen + 1;
-    AutoVirtualProtect prot(namePtr, replNameLenIncNull, PAGE_READWRITE);
-    if (!prot) {
-      return FALSE;
-    }
-
-    memcpy(namePtr, aReplFunctionNameASCII, replNameLenIncNull);
-    return TRUE;
-  }
-
   /**
    * This functions behaves the same as the native ::GetProcAddress except
    * the following cases:
@@ -1335,6 +1379,14 @@ inline DWORD RtlGetCurrentThreadId() {
   CLIENT_ID* cid = reinterpret_cast<CLIENT_ID*>(&teb->Reserved1[8]);
   return static_cast<DWORD>(reinterpret_cast<uintptr_t>(cid->UniqueThread) &
                             0xFFFFFFFFUL);
+}
+
+inline PVOID RtlGetThreadStackBase() {
+  return reinterpret_cast<_NT_TIB*>(::NtCurrentTeb())->StackBase;
+}
+
+inline PVOID RtlGetThreadStackLimit() {
+  return reinterpret_cast<_NT_TIB*>(::NtCurrentTeb())->StackLimit;
 }
 
 const HANDLE kCurrentProcess = reinterpret_cast<HANDLE>(-1);
@@ -1711,6 +1763,51 @@ class RtlAllocPolicy {
   [[nodiscard]] bool checkSimulatedOOM() const { return true; }
 };
 
+/**
+ * A minimal owning wrapper for a handle, closed with NtClose.
+ *
+ * Code reachable from the DLL blocklist hooks cannot use nsAutoHandle (XPCOM)
+ * or UniqueFileHandle, whose deleters call kernel32's CloseHandle: those hooks
+ * can run before kernel32.dll is available, which is why
+ * Kernel32ExportsSolver exists. NtClose is in ntdll and is always callable,
+ * in the launcher process and inside XUL alike.
+ */
+class AutoHandle final {
+ public:
+  AutoHandle() : mHandle(nullptr) {}
+  explicit AutoHandle(HANDLE aHandle) : mHandle(aHandle) {}
+  ~AutoHandle() { reset(); }
+
+  AutoHandle(AutoHandle&& aOther) : mHandle(aOther.mHandle) {
+    aOther.mHandle = nullptr;
+  }
+
+  AutoHandle& operator=(AutoHandle&& aOther) {
+    if (this != &aOther) {
+      reset();
+      mHandle = aOther.mHandle;
+      aOther.mHandle = nullptr;
+    }
+    return *this;
+  }
+
+  AutoHandle(const AutoHandle&) = delete;
+  AutoHandle& operator=(const AutoHandle&) = delete;
+
+  HANDLE get() const { return mHandle; }
+  explicit operator bool() const { return !!mHandle; }
+
+  void reset() {
+    if (mHandle) {
+      ::NtClose(mHandle);
+      mHandle = nullptr;
+    }
+  }
+
+ private:
+  HANDLE mHandle;
+};
+
 class AutoMappedView final {
   void* mView;
 
@@ -1775,6 +1872,22 @@ class AutoMappedView final {
     return p;
   }
 };
+
+#if defined(_M_X64)
+// CheckStack ensures that stack memory pages are committed up to a given size
+// in bytes from the current stack pointer. It updates the thread stack limit,
+// which points to the lowest committed stack address.
+MOZ_NEVER_INLINE MOZ_NAKED inline void CheckStack(uint32_t size) {
+  asm volatile(
+      "mov %ecx, %eax;"
+#  if defined(__MINGW32__)
+      "jmp ___chkstk_ms;"
+#  else
+      "jmp __chkstk;"
+#  endif  // __MINGW32__
+  );
+}
+#endif  // _M_X64
 
 }  // namespace nt
 }  // namespace mozilla

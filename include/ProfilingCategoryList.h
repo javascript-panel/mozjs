@@ -48,6 +48,7 @@
     SUBCATEGORY(LAYOUT, LAYOUT_SelectorQuery, "Selector query") \
     SUBCATEGORY(LAYOUT, LAYOUT_StyleComputation, "Style computation") \
     SUBCATEGORY(LAYOUT, LAYOUT_Destroy, "Layout cleanup") \
+    SUBCATEGORY(LAYOUT, LAYOUT_Printing, "Printing") \
   END_CATEGORY \
   BEGIN_CATEGORY(JS, "JavaScript", "yellow") \
     SUBCATEGORY(JS, JS, "Other") \
@@ -59,7 +60,9 @@
     SUBCATEGORY(JS, JS_Baseline, "JIT (baseline)") \
     SUBCATEGORY(JS, JS_IonMonkey, "JIT (ion)") \
     SUBCATEGORY(JS, JS_Builtin, "Builtin API") \
-    SUBCATEGORY(JS, JS_Wasm, "Wasm") \
+    SUBCATEGORY(JS, JS_WasmIon, "Wasm (ion)") \
+    SUBCATEGORY(JS, JS_WasmBaseline, "Wasm (baseline)") \
+    SUBCATEGORY(JS, JS_WasmOther, "Wasm (other)") \
   END_CATEGORY \
   BEGIN_CATEGORY(GCCC, "GC / CC", "orange") \
     SUBCATEGORY(GCCC, GCCC, "Other") \
@@ -111,6 +114,9 @@
   BEGIN_CATEGORY(JAVA_BLOCKED, "Blocked", "lightblue") \
     SUBCATEGORY(JAVA_BLOCKED, JAVA_BLOCKED, "Other") \
   END_CATEGORY \
+  BEGIN_CATEGORY(MAILNEWS, "Mailnews", "brown") \
+    SUBCATEGORY(MAILNEWS, MAILNEWS, "Other") \
+  END_CATEGORY \
   BEGIN_CATEGORY(IPC, "IPC", "lightgreen") \
     SUBCATEGORY(IPC, IPC, "Other") \
   END_CATEGORY \
@@ -131,6 +137,12 @@
   END_CATEGORY \
   BEGIN_CATEGORY(REMOTE_PROTOCOL, "Remote-Protocol", "grey") \
     SUBCATEGORY(REMOTE_PROTOCOL, REMOTE_PROTOCOL, "Other") \
+  END_CATEGORY \
+  BEGIN_CATEGORY(SANDBOX, "Sandbox", "grey") \
+    SUBCATEGORY(SANDBOX, SANDBOX, "Other") \
+  END_CATEGORY \
+  BEGIN_CATEGORY(TELEMETRY, "Telemetry", "grey") \
+    SUBCATEGORY(TELEMETRY, TELEMETRY, "Other") \
   END_CATEGORY
 
 // clang-format on

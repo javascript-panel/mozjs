@@ -43,10 +43,7 @@ class MOZ_STACK_CLASS WrapperOptions : public ProxyOptions {
 // object stored in the proxy's private slot.
 class JS_PUBLIC_API ForwardingProxyHandler : public BaseProxyHandler {
  public:
-  explicit constexpr ForwardingProxyHandler(const void* aFamily,
-                                            bool aHasPrototype = false,
-                                            bool aHasSecurityPolicy = false)
-      : BaseProxyHandler(aFamily, aHasPrototype, aHasSecurityPolicy) {}
+  using BaseProxyHandler::BaseProxyHandler;
 
   /* Standard internal methods. */
   virtual bool getOwnPropertyDescriptor(
@@ -258,6 +255,9 @@ class JS_PUBLIC_API CrossCompartmentWrapper : public Wrapper {
 
   // Allocate CrossCompartmentWrappers in the nursery.
   virtual bool canNurseryAllocate() const override { return true; }
+  void finalize(JS::GCContext* gcx, JSObject* proxy) const final {
+    Wrapper::finalize(gcx, proxy);
+  }
 
   static const CrossCompartmentWrapper singleton;
   static const CrossCompartmentWrapper singletonWithPrototype;
