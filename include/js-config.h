@@ -1,6 +1,4 @@
-/* -*- Mode: C; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 4 -*-
- * vim: set ts=8 sw=4 et tw=78:
- *
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -65,7 +63,7 @@
 #define ENABLE_WASM_SIMD 1
 
 /* MOZILLA JSAPI version number components */
-#define MOZJS_MAJOR_VERSION 140
-#define MOZJS_MINOR_VERSION 17
+#define MOZJS_MAJOR_VERSION 153
+#define MOZJS_MINOR_VERSION 8
 
 #endif /* js_config_h */

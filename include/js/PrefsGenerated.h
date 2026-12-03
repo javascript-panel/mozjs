@@ -14,239 +14,280 @@
 #define JS_PREF_CLASS_FIELDS \
   static bool atomics_wait_async_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> dom_alloc_site_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> ducktyped_errors_;\
   static bool experimental_atomics_pause_;\
-  static mozilla::Atomic<bool, mozilla::Relaxed> experimental_dictionary_teleporting_;\
+  static bool experimental_capture_oom_stack_trace_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> experimental_error_capture_stack_trace_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> experimental_error_iserror_;\
-  static mozilla::Atomic<bool, mozilla::Relaxed> experimental_import_attributes_;\
-  static mozilla::Atomic<bool, mozilla::Relaxed> experimental_json_parse_with_source_;\
-  static bool experimental_math_sumprecise_;\
-  static bool experimental_promise_try_;\
-  static bool experimental_regexp_duplicate_named_groups_;\
-  static bool experimental_regexp_modifiers_;\
-  static bool experimental_self_hosted_cache_;\
-  static mozilla::Atomic<bool, mozilla::Relaxed> experimental_shadow_realms_;\
+  static bool experimental_error_stack_trace_limit_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> experimental_explicit_resource_management_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> experimental_import_text_;\
+  static bool experimental_intl_locale_info_;\
+  static bool experimental_iterator_sequencing_;\
+  static bool experimental_joint_iteration_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> experimental_legacy_regexp_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> experimental_self_hosted_cache_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> experimental_source_phase_imports_;\
+  static bool experimental_source_phase_imports_test262_module_source_;\
+  static bool experimental_symbols_as_weakmap_keys_;\
   static bool experimental_temporal_;\
-  static bool experimental_uint8array_base64_;\
   static bool experimental_weakrefs_expose_cleanupSome_;\
   static uint32_t ion_regalloc_;\
+  static bool objectfuse_for_all_protos_;\
+  static bool objectfuse_for_global_;\
+  static bool objectfuse_for_js_builtin_ctors_protos_;\
   static bool property_error_message_fix_;\
   static bool site_based_pretenuring_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> tests_fuzzing_unsafe_pref_;\
   static mozilla::Atomic<uint32_t, mozilla::Relaxed> tests_uint32_pref_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> use_fdlibm_for_sin_cos_tan_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> warn_asmjs_deprecation_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> wasm_branch_hinting_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> wasm_call_ref_inlining_;\
   static mozilla::Atomic<uint32_t, mozilla::Relaxed> wasm_call_ref_inlining_percent_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_compact_imports_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_components_;\
+  static mozilla::Atomic<uint32_t, mozilla::Relaxed> wasm_cont_stack_arena_capacity_;\
+  static mozilla::Atomic<uint32_t, mozilla::Relaxed> wasm_cont_stack_size_;\
+  static bool wasm_custom_page_sizes_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> wasm_direct_inlining_;\
   static bool wasm_disable_huge_memory_;\
-  static bool wasm_exnref_;\
-  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_gc_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_exception_force_stack_trace_;\
   static mozilla::Atomic<uint32_t, mozilla::Relaxed> wasm_inlining_level_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> wasm_js_promise_integration_;\
-  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_js_string_builtins_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> wasm_lazy_tiering_;\
-  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_lazy_tiering_for_gc_;\
   static mozilla::Atomic<uint32_t, mozilla::Relaxed> wasm_lazy_tiering_level_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> wasm_lazy_tiering_synchronous_;\
-  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_memory64_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> wasm_memory_control_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_memory_debugging_;\
   static bool wasm_moz_intgemm_;\
-  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_multi_memory_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> wasm_relaxed_simd_;\
   static bool wasm_simd_avx_;\
-  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_tail_calls_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_stack_switching_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> wasm_test_serialization_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> wasm_trace_api_;\
   static mozilla::Atomic<uint32_t, mozilla::Relaxed> wasm_unroll_factor_;\
   static mozilla::Atomic<bool, mozilla::Relaxed> wasm_unroll_loops_;\
+  static mozilla::Atomic<bool, mozilla::Relaxed> wasm_wide_arithmetic_;\
 
 
 #define JS_PREF_CLASS_FIELDS_INIT \
-  bool JS::Prefs::atomics_wait_async_{false};\
+  bool JS::Prefs::atomics_wait_async_{true};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::dom_alloc_site_{true};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::ducktyped_errors_{false};\
   bool JS::Prefs::experimental_atomics_pause_{true};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::experimental_dictionary_teleporting_{true};\
+  bool JS::Prefs::experimental_capture_oom_stack_trace_{true};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::experimental_error_capture_stack_trace_{true};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::experimental_error_iserror_{true};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::experimental_import_attributes_{true};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::experimental_json_parse_with_source_{true};\
-  bool JS::Prefs::experimental_math_sumprecise_{true};\
-  bool JS::Prefs::experimental_promise_try_{true};\
-  bool JS::Prefs::experimental_regexp_duplicate_named_groups_{true};\
-  bool JS::Prefs::experimental_regexp_modifiers_{true};\
-  bool JS::Prefs::experimental_self_hosted_cache_{false};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::experimental_shadow_realms_{false};\
+  bool JS::Prefs::experimental_error_stack_trace_limit_{true};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::experimental_explicit_resource_management_{true};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::experimental_import_text_{true};\
+  bool JS::Prefs::experimental_intl_locale_info_{true};\
+  bool JS::Prefs::experimental_iterator_sequencing_{true};\
+  bool JS::Prefs::experimental_joint_iteration_{true};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::experimental_legacy_regexp_{false};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::experimental_self_hosted_cache_{false};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::experimental_source_phase_imports_{true};\
+  bool JS::Prefs::experimental_source_phase_imports_test262_module_source_{false};\
+  bool JS::Prefs::experimental_symbols_as_weakmap_keys_{true};\
   bool JS::Prefs::experimental_temporal_{true};\
-  bool JS::Prefs::experimental_uint8array_base64_{true};\
   bool JS::Prefs::experimental_weakrefs_expose_cleanupSome_{false};\
   uint32_t JS::Prefs::ion_regalloc_{0};\
+  bool JS::Prefs::objectfuse_for_all_protos_{true};\
+  bool JS::Prefs::objectfuse_for_global_{true};\
+  bool JS::Prefs::objectfuse_for_js_builtin_ctors_protos_{true};\
   bool JS::Prefs::property_error_message_fix_{true};\
   bool JS::Prefs::site_based_pretenuring_{true};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::tests_fuzzing_unsafe_pref_{false};\
   mozilla::Atomic<uint32_t, mozilla::Relaxed> JS::Prefs::tests_uint32_pref_{1};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::use_fdlibm_for_sin_cos_tan_{false};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::warn_asmjs_deprecation_{true};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_branch_hinting_{false};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_branch_hinting_{true};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_call_ref_inlining_{true};\
   mozilla::Atomic<uint32_t, mozilla::Relaxed> JS::Prefs::wasm_call_ref_inlining_percent_{40};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_compact_imports_{false};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_components_{false};\
+  mozilla::Atomic<uint32_t, mozilla::Relaxed> JS::Prefs::wasm_cont_stack_arena_capacity_{8};\
+  mozilla::Atomic<uint32_t, mozilla::Relaxed> JS::Prefs::wasm_cont_stack_size_{1 * 1024 * 1024};\
+  bool JS::Prefs::wasm_custom_page_sizes_{false};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_direct_inlining_{true};\
   bool JS::Prefs::wasm_disable_huge_memory_{false};\
-  bool JS::Prefs::wasm_exnref_{true};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_gc_{false};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_exception_force_stack_trace_{false};\
   mozilla::Atomic<uint32_t, mozilla::Relaxed> JS::Prefs::wasm_inlining_level_{5};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_js_promise_integration_{false};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_js_string_builtins_{true};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_js_promise_integration_{true};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_lazy_tiering_{true};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_lazy_tiering_for_gc_{true};\
   mozilla::Atomic<uint32_t, mozilla::Relaxed> JS::Prefs::wasm_lazy_tiering_level_{5};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_lazy_tiering_synchronous_{false};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_memory64_{true};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_memory_control_{false};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_memory_debugging_{false};\
   bool JS::Prefs::wasm_moz_intgemm_{false};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_multi_memory_{true};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_relaxed_simd_{false};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_relaxed_simd_{true};\
   bool JS::Prefs::wasm_simd_avx_{true};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_tail_calls_{false};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_stack_switching_{false};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_test_serialization_{false};\
   mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_trace_api_{false};\
   mozilla::Atomic<uint32_t, mozilla::Relaxed> JS::Prefs::wasm_unroll_factor_{3};\
-  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_unroll_loops_{false};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_unroll_loops_{true};\
+  mozilla::Atomic<bool, mozilla::Relaxed> JS::Prefs::wasm_wide_arithmetic_{false};\
 
 
 #define FOR_EACH_JS_PREF(MACRO) \
-  MACRO("atomics_wait_async", atomics_wait_async, bool, setAtStartup_atomics_wait_async, true)\
-  MACRO("dom_alloc_site", dom_alloc_site, bool, set_dom_alloc_site, false)\
-  MACRO("experimental.atomics_pause", experimental_atomics_pause, bool, setAtStartup_experimental_atomics_pause, true)\
-  MACRO("experimental.dictionary_teleporting", experimental_dictionary_teleporting, bool, set_experimental_dictionary_teleporting, false)\
-  MACRO("experimental.error_capture_stack_trace", experimental_error_capture_stack_trace, bool, set_experimental_error_capture_stack_trace, false)\
-  MACRO("experimental.error_iserror", experimental_error_iserror, bool, set_experimental_error_iserror, false)\
-  MACRO("experimental.import_attributes", experimental_import_attributes, bool, set_experimental_import_attributes, false)\
-  MACRO("experimental.json_parse_with_source", experimental_json_parse_with_source, bool, set_experimental_json_parse_with_source, false)\
-  MACRO("experimental.math_sumprecise", experimental_math_sumprecise, bool, setAtStartup_experimental_math_sumprecise, true)\
-  MACRO("experimental.promise_try", experimental_promise_try, bool, setAtStartup_experimental_promise_try, true)\
-  MACRO("experimental.regexp_duplicate_named_groups", experimental_regexp_duplicate_named_groups, bool, setAtStartup_experimental_regexp_duplicate_named_groups, true)\
-  MACRO("experimental.regexp_modifiers", experimental_regexp_modifiers, bool, setAtStartup_experimental_regexp_modifiers, true)\
-  MACRO("experimental.self_hosted_cache", experimental_self_hosted_cache, bool, setAtStartup_experimental_self_hosted_cache, true)\
-  MACRO("experimental.shadow_realms", experimental_shadow_realms, bool, set_experimental_shadow_realms, false)\
-  MACRO("experimental.temporal", experimental_temporal, bool, setAtStartup_experimental_temporal, true)\
-  MACRO("experimental.uint8array_base64", experimental_uint8array_base64, bool, setAtStartup_experimental_uint8array_base64, true)\
-  MACRO("experimental.weakrefs.expose_cleanupSome", experimental_weakrefs_expose_cleanupSome, bool, setAtStartup_experimental_weakrefs_expose_cleanupSome, true)\
-  MACRO("ion.regalloc", ion_regalloc, uint32_t, setAtStartup_ion_regalloc, true)\
-  MACRO("property_error_message_fix", property_error_message_fix, bool, setAtStartup_property_error_message_fix, true)\
-  MACRO("site_based_pretenuring", site_based_pretenuring, bool, setAtStartup_site_based_pretenuring, true)\
-  MACRO("tests.uint32-pref", tests_uint32_pref, uint32_t, set_tests_uint32_pref, false)\
-  MACRO("use_fdlibm_for_sin_cos_tan", use_fdlibm_for_sin_cos_tan, bool, set_use_fdlibm_for_sin_cos_tan, false)\
-  MACRO("warn_asmjs_deprecation", warn_asmjs_deprecation, bool, set_warn_asmjs_deprecation, false)\
-  MACRO("wasm_branch_hinting", wasm_branch_hinting, bool, set_wasm_branch_hinting, false)\
-  MACRO("wasm_call_ref_inlining", wasm_call_ref_inlining, bool, set_wasm_call_ref_inlining, false)\
-  MACRO("wasm_call_ref_inlining_percent", wasm_call_ref_inlining_percent, uint32_t, set_wasm_call_ref_inlining_percent, false)\
-  MACRO("wasm_direct_inlining", wasm_direct_inlining, bool, set_wasm_direct_inlining, false)\
-  MACRO("wasm_disable_huge_memory", wasm_disable_huge_memory, bool, setAtStartup_wasm_disable_huge_memory, true)\
-  MACRO("wasm_exnref", wasm_exnref, bool, setAtStartup_wasm_exnref, true)\
-  MACRO("wasm_gc", wasm_gc, bool, set_wasm_gc, false)\
-  MACRO("wasm_inlining_level", wasm_inlining_level, uint32_t, set_wasm_inlining_level, false)\
-  MACRO("wasm_js_promise_integration", wasm_js_promise_integration, bool, set_wasm_js_promise_integration, false)\
-  MACRO("wasm_js_string_builtins", wasm_js_string_builtins, bool, set_wasm_js_string_builtins, false)\
-  MACRO("wasm_lazy_tiering", wasm_lazy_tiering, bool, set_wasm_lazy_tiering, false)\
-  MACRO("wasm_lazy_tiering_for_gc", wasm_lazy_tiering_for_gc, bool, set_wasm_lazy_tiering_for_gc, false)\
-  MACRO("wasm_lazy_tiering_level", wasm_lazy_tiering_level, uint32_t, set_wasm_lazy_tiering_level, false)\
-  MACRO("wasm_lazy_tiering_synchronous", wasm_lazy_tiering_synchronous, bool, set_wasm_lazy_tiering_synchronous, false)\
-  MACRO("wasm_memory64", wasm_memory64, bool, set_wasm_memory64, false)\
-  MACRO("wasm_memory_control", wasm_memory_control, bool, set_wasm_memory_control, false)\
-  MACRO("wasm_moz_intgemm", wasm_moz_intgemm, bool, setAtStartup_wasm_moz_intgemm, true)\
-  MACRO("wasm_multi_memory", wasm_multi_memory, bool, set_wasm_multi_memory, false)\
-  MACRO("wasm_relaxed_simd", wasm_relaxed_simd, bool, set_wasm_relaxed_simd, false)\
-  MACRO("wasm_simd_avx", wasm_simd_avx, bool, setAtStartup_wasm_simd_avx, true)\
-  MACRO("wasm_tail_calls", wasm_tail_calls, bool, set_wasm_tail_calls, false)\
-  MACRO("wasm_test_serialization", wasm_test_serialization, bool, set_wasm_test_serialization, false)\
-  MACRO("wasm_trace_api", wasm_trace_api, bool, set_wasm_trace_api, false)\
-  MACRO("wasm_unroll_factor", wasm_unroll_factor, uint32_t, set_wasm_unroll_factor, false)\
-  MACRO("wasm_unroll_loops", wasm_unroll_loops, bool, set_wasm_unroll_loops, false)\
+  MACRO("atomics_wait_async", atomics_wait_async, bool, setAtStartup_atomics_wait_async, true, true)\
+  MACRO("dom_alloc_site", dom_alloc_site, bool, set_dom_alloc_site, false, true)\
+  MACRO("ducktyped_errors", ducktyped_errors, bool, set_ducktyped_errors, false, true)\
+  MACRO("experimental.atomics_pause", experimental_atomics_pause, bool, setAtStartup_experimental_atomics_pause, true, true)\
+  MACRO("experimental.capture_oom_stack_trace", experimental_capture_oom_stack_trace, bool, setAtStartup_experimental_capture_oom_stack_trace, true, true)\
+  MACRO("experimental.error_capture_stack_trace", experimental_error_capture_stack_trace, bool, set_experimental_error_capture_stack_trace, false, true)\
+  MACRO("experimental.error_iserror", experimental_error_iserror, bool, set_experimental_error_iserror, false, true)\
+  MACRO("experimental.error_stack_trace_limit", experimental_error_stack_trace_limit, bool, setAtStartup_experimental_error_stack_trace_limit, true, true)\
+  MACRO("experimental.explicit_resource_management", experimental_explicit_resource_management, bool, set_experimental_explicit_resource_management, false, true)\
+  MACRO("experimental.import_text", experimental_import_text, bool, set_experimental_import_text, false, true)\
+  MACRO("experimental.intl_locale_info", experimental_intl_locale_info, bool, setAtStartup_experimental_intl_locale_info, true, true)\
+  MACRO("experimental.iterator_sequencing", experimental_iterator_sequencing, bool, setAtStartup_experimental_iterator_sequencing, true, true)\
+  MACRO("experimental.joint_iteration", experimental_joint_iteration, bool, setAtStartup_experimental_joint_iteration, true, true)\
+  MACRO("experimental.legacy_regexp", experimental_legacy_regexp, bool, set_experimental_legacy_regexp, false, true)\
+  MACRO("experimental.self_hosted_cache", experimental_self_hosted_cache, bool, set_experimental_self_hosted_cache, false, true)\
+  MACRO("experimental.source_phase_imports", experimental_source_phase_imports, bool, set_experimental_source_phase_imports, false, true)\
+  MACRO("experimental.source_phase_imports.test262_module_source", experimental_source_phase_imports_test262_module_source, bool, setAtStartup_experimental_source_phase_imports_test262_module_source, true, true)\
+  MACRO("experimental.symbols_as_weakmap_keys", experimental_symbols_as_weakmap_keys, bool, setAtStartup_experimental_symbols_as_weakmap_keys, true, true)\
+  MACRO("experimental.temporal", experimental_temporal, bool, setAtStartup_experimental_temporal, true, true)\
+  MACRO("experimental.weakrefs.expose_cleanupSome", experimental_weakrefs_expose_cleanupSome, bool, setAtStartup_experimental_weakrefs_expose_cleanupSome, true, true)\
+  MACRO("ion.regalloc", ion_regalloc, uint32_t, setAtStartup_ion_regalloc, true, true)\
+  MACRO("objectfuse_for_all_protos", objectfuse_for_all_protos, bool, setAtStartup_objectfuse_for_all_protos, true, true)\
+  MACRO("objectfuse_for_global", objectfuse_for_global, bool, setAtStartup_objectfuse_for_global, true, true)\
+  MACRO("objectfuse_for_js_builtin_ctors_protos", objectfuse_for_js_builtin_ctors_protos, bool, setAtStartup_objectfuse_for_js_builtin_ctors_protos, true, true)\
+  MACRO("property_error_message_fix", property_error_message_fix, bool, setAtStartup_property_error_message_fix, true, true)\
+  MACRO("site_based_pretenuring", site_based_pretenuring, bool, setAtStartup_site_based_pretenuring, true, true)\
+  MACRO("tests.fuzzing-unsafe-pref", tests_fuzzing_unsafe_pref, bool, set_tests_fuzzing_unsafe_pref, false, false)\
+  MACRO("tests.uint32-pref", tests_uint32_pref, uint32_t, set_tests_uint32_pref, false, true)\
+  MACRO("use_fdlibm_for_sin_cos_tan", use_fdlibm_for_sin_cos_tan, bool, set_use_fdlibm_for_sin_cos_tan, false, true)\
+  MACRO("warn_asmjs_deprecation", warn_asmjs_deprecation, bool, set_warn_asmjs_deprecation, false, true)\
+  MACRO("wasm_branch_hinting", wasm_branch_hinting, bool, set_wasm_branch_hinting, false, true)\
+  MACRO("wasm_call_ref_inlining", wasm_call_ref_inlining, bool, set_wasm_call_ref_inlining, false, true)\
+  MACRO("wasm_call_ref_inlining_percent", wasm_call_ref_inlining_percent, uint32_t, set_wasm_call_ref_inlining_percent, false, true)\
+  MACRO("wasm_compact_imports", wasm_compact_imports, bool, set_wasm_compact_imports, false, true)\
+  MACRO("wasm_components", wasm_components, bool, set_wasm_components, false, false)\
+  MACRO("wasm_cont_stack_arena_capacity", wasm_cont_stack_arena_capacity, uint32_t, set_wasm_cont_stack_arena_capacity, false, true)\
+  MACRO("wasm_cont_stack_size", wasm_cont_stack_size, uint32_t, set_wasm_cont_stack_size, false, true)\
+  MACRO("wasm_custom_page_sizes", wasm_custom_page_sizes, bool, setAtStartup_wasm_custom_page_sizes, true, false)\
+  MACRO("wasm_direct_inlining", wasm_direct_inlining, bool, set_wasm_direct_inlining, false, true)\
+  MACRO("wasm_disable_huge_memory", wasm_disable_huge_memory, bool, setAtStartup_wasm_disable_huge_memory, true, true)\
+  MACRO("wasm_exception_force_stack_trace", wasm_exception_force_stack_trace, bool, set_wasm_exception_force_stack_trace, false, true)\
+  MACRO("wasm_inlining_level", wasm_inlining_level, uint32_t, set_wasm_inlining_level, false, true)\
+  MACRO("wasm_js_promise_integration", wasm_js_promise_integration, bool, set_wasm_js_promise_integration, false, true)\
+  MACRO("wasm_lazy_tiering", wasm_lazy_tiering, bool, set_wasm_lazy_tiering, false, true)\
+  MACRO("wasm_lazy_tiering_level", wasm_lazy_tiering_level, uint32_t, set_wasm_lazy_tiering_level, false, true)\
+  MACRO("wasm_lazy_tiering_synchronous", wasm_lazy_tiering_synchronous, bool, set_wasm_lazy_tiering_synchronous, false, true)\
+  MACRO("wasm_memory_control", wasm_memory_control, bool, set_wasm_memory_control, false, false)\
+  MACRO("wasm_memory_debugging", wasm_memory_debugging, bool, set_wasm_memory_debugging, false, true)\
+  MACRO("wasm_moz_intgemm", wasm_moz_intgemm, bool, setAtStartup_wasm_moz_intgemm, true, true)\
+  MACRO("wasm_relaxed_simd", wasm_relaxed_simd, bool, set_wasm_relaxed_simd, false, true)\
+  MACRO("wasm_simd_avx", wasm_simd_avx, bool, setAtStartup_wasm_simd_avx, true, true)\
+  MACRO("wasm_stack_switching", wasm_stack_switching, bool, set_wasm_stack_switching, false, true)\
+  MACRO("wasm_test_serialization", wasm_test_serialization, bool, set_wasm_test_serialization, false, false)\
+  MACRO("wasm_trace_api", wasm_trace_api, bool, set_wasm_trace_api, false, true)\
+  MACRO("wasm_unroll_factor", wasm_unroll_factor, uint32_t, set_wasm_unroll_factor, false, true)\
+  MACRO("wasm_unroll_loops", wasm_unroll_loops, bool, set_wasm_unroll_loops, false, true)\
+  MACRO("wasm_wide_arithmetic", wasm_wide_arithmetic, bool, set_wasm_wide_arithmetic, false, true)\
 
 
 #define SET_JS_PREFS_FROM_BROWSER_PREFS \
   JS::Prefs::setAtStartup_atomics_wait_async(mozilla::StaticPrefs::javascript_options_atomics_wait_async());\
   JS::Prefs::set_dom_alloc_site(mozilla::StaticPrefs::javascript_options_dom_alloc_site());\
+  JS::Prefs::set_ducktyped_errors(mozilla::StaticPrefs::javascript_options_ducktyped_errors());\
   JS::Prefs::setAtStartup_experimental_atomics_pause(mozilla::StaticPrefs::javascript_options_experimental_atomics_pause());\
-  JS::Prefs::set_experimental_dictionary_teleporting(mozilla::StaticPrefs::javascript_options_experimental_dictionary_teleporting());\
+  JS::Prefs::setAtStartup_experimental_capture_oom_stack_trace(mozilla::StaticPrefs::javascript_options_experimental_capture_oom_stack_trace());\
   JS::Prefs::set_experimental_error_capture_stack_trace(mozilla::StaticPrefs::javascript_options_experimental_error_capture_stack_trace());\
   JS::Prefs::set_experimental_error_iserror(mozilla::StaticPrefs::javascript_options_experimental_error_iserror());\
-  JS::Prefs::set_experimental_import_attributes(mozilla::StaticPrefs::javascript_options_experimental_import_attributes());\
-  JS::Prefs::set_experimental_json_parse_with_source(mozilla::StaticPrefs::javascript_options_experimental_json_parse_with_source());\
-  JS::Prefs::setAtStartup_experimental_math_sumprecise(mozilla::StaticPrefs::javascript_options_experimental_math_sumprecise());\
-  JS::Prefs::setAtStartup_experimental_promise_try(mozilla::StaticPrefs::javascript_options_experimental_promise_try());\
-  JS::Prefs::setAtStartup_experimental_regexp_duplicate_named_groups(mozilla::StaticPrefs::javascript_options_experimental_regexp_duplicate_named_groups());\
-  JS::Prefs::setAtStartup_experimental_regexp_modifiers(mozilla::StaticPrefs::javascript_options_experimental_regexp_modifiers());\
-  JS::Prefs::setAtStartup_experimental_self_hosted_cache(mozilla::StaticPrefs::javascript_options_experimental_self_hosted_cache());\
-  JS::Prefs::set_experimental_shadow_realms(mozilla::StaticPrefs::javascript_options_experimental_shadow_realms());\
+  JS::Prefs::setAtStartup_experimental_error_stack_trace_limit(mozilla::StaticPrefs::javascript_options_experimental_error_stack_trace_limit());\
+  JS::Prefs::set_experimental_explicit_resource_management(mozilla::StaticPrefs::javascript_options_experimental_explicit_resource_management());\
+  JS::Prefs::set_experimental_import_text(mozilla::StaticPrefs::javascript_options_experimental_import_text());\
+  JS::Prefs::setAtStartup_experimental_intl_locale_info(mozilla::StaticPrefs::javascript_options_experimental_intl_locale_info());\
+  JS::Prefs::setAtStartup_experimental_iterator_sequencing(mozilla::StaticPrefs::javascript_options_experimental_iterator_sequencing());\
+  JS::Prefs::setAtStartup_experimental_joint_iteration(mozilla::StaticPrefs::javascript_options_experimental_joint_iteration());\
+  JS::Prefs::set_experimental_legacy_regexp(mozilla::StaticPrefs::javascript_options_experimental_legacy_regexp());\
+  JS::Prefs::set_experimental_self_hosted_cache(mozilla::StaticPrefs::javascript_options_experimental_self_hosted_cache());\
+  JS::Prefs::set_experimental_source_phase_imports(mozilla::StaticPrefs::javascript_options_experimental_source_phase_imports());\
+  JS::Prefs::setAtStartup_experimental_source_phase_imports_test262_module_source(mozilla::StaticPrefs::javascript_options_experimental_source_phase_imports_test262_module_source());\
+  JS::Prefs::setAtStartup_experimental_symbols_as_weakmap_keys(mozilla::StaticPrefs::javascript_options_experimental_symbols_as_weakmap_keys());\
   JS::Prefs::setAtStartup_experimental_temporal(mozilla::StaticPrefs::javascript_options_experimental_temporal());\
-  JS::Prefs::setAtStartup_experimental_uint8array_base64(mozilla::StaticPrefs::javascript_options_experimental_uint8array_base64());\
   JS::Prefs::setAtStartup_experimental_weakrefs_expose_cleanupSome(mozilla::StaticPrefs::javascript_options_experimental_weakrefs_expose_cleanupSome());\
   JS::Prefs::setAtStartup_ion_regalloc(mozilla::StaticPrefs::javascript_options_ion_regalloc());\
+  JS::Prefs::setAtStartup_objectfuse_for_all_protos(mozilla::StaticPrefs::javascript_options_objectfuse_for_all_protos());\
+  JS::Prefs::setAtStartup_objectfuse_for_global(mozilla::StaticPrefs::javascript_options_objectfuse_for_global());\
+  JS::Prefs::setAtStartup_objectfuse_for_js_builtin_ctors_protos(mozilla::StaticPrefs::javascript_options_objectfuse_for_js_builtin_ctors_protos());\
   JS::Prefs::setAtStartup_property_error_message_fix(mozilla::StaticPrefs::javascript_options_property_error_message_fix());\
   JS::Prefs::setAtStartup_site_based_pretenuring(mozilla::StaticPrefs::javascript_options_site_based_pretenuring_DoNotUseDirectly());\
+  JS::Prefs::set_tests_fuzzing_unsafe_pref(mozilla::StaticPrefs::javascript_options_tests_fuzzing_unsafe_pref());\
   JS::Prefs::set_tests_uint32_pref(mozilla::StaticPrefs::javascript_options_tests_uint32_pref());\
   JS::Prefs::set_use_fdlibm_for_sin_cos_tan(mozilla::StaticPrefs::javascript_options_use_fdlibm_for_sin_cos_tan());\
   JS::Prefs::set_warn_asmjs_deprecation(mozilla::StaticPrefs::javascript_options_warn_asmjs_deprecation());\
   JS::Prefs::set_wasm_branch_hinting(mozilla::StaticPrefs::javascript_options_wasm_branch_hinting());\
   JS::Prefs::set_wasm_call_ref_inlining(mozilla::StaticPrefs::javascript_options_wasm_call_ref_inlining());\
   JS::Prefs::set_wasm_call_ref_inlining_percent(mozilla::StaticPrefs::javascript_options_wasm_call_ref_inlining_percent());\
+  JS::Prefs::set_wasm_compact_imports(mozilla::StaticPrefs::javascript_options_wasm_compact_imports());\
+  JS::Prefs::set_wasm_components(mozilla::StaticPrefs::javascript_options_wasm_components());\
+  JS::Prefs::set_wasm_cont_stack_arena_capacity(mozilla::StaticPrefs::javascript_options_wasm_cont_stack_arena_capacity());\
+  JS::Prefs::set_wasm_cont_stack_size(mozilla::StaticPrefs::javascript_options_wasm_cont_stack_size());\
+  JS::Prefs::setAtStartup_wasm_custom_page_sizes(mozilla::StaticPrefs::javascript_options_wasm_custom_page_sizes());\
   JS::Prefs::set_wasm_direct_inlining(mozilla::StaticPrefs::javascript_options_wasm_direct_inlining());\
   JS::Prefs::setAtStartup_wasm_disable_huge_memory(mozilla::StaticPrefs::javascript_options_wasm_disable_huge_memory());\
-  JS::Prefs::setAtStartup_wasm_exnref(mozilla::StaticPrefs::javascript_options_wasm_exnref());\
-  JS::Prefs::set_wasm_gc(mozilla::StaticPrefs::javascript_options_wasm_gc());\
+  JS::Prefs::set_wasm_exception_force_stack_trace(mozilla::StaticPrefs::javascript_options_wasm_exception_force_stack_trace());\
   JS::Prefs::set_wasm_inlining_level(mozilla::StaticPrefs::javascript_options_wasm_inlining_level());\
   JS::Prefs::set_wasm_js_promise_integration(mozilla::StaticPrefs::javascript_options_wasm_js_promise_integration());\
-  JS::Prefs::set_wasm_js_string_builtins(mozilla::StaticPrefs::javascript_options_wasm_js_string_builtins());\
   JS::Prefs::set_wasm_lazy_tiering(mozilla::StaticPrefs::javascript_options_wasm_lazy_tiering());\
-  JS::Prefs::set_wasm_lazy_tiering_for_gc(mozilla::StaticPrefs::javascript_options_wasm_lazy_tiering_for_gc());\
   JS::Prefs::set_wasm_lazy_tiering_level(mozilla::StaticPrefs::javascript_options_wasm_lazy_tiering_level());\
   JS::Prefs::set_wasm_lazy_tiering_synchronous(mozilla::StaticPrefs::javascript_options_wasm_lazy_tiering_synchronous());\
-  JS::Prefs::set_wasm_memory64(mozilla::StaticPrefs::javascript_options_wasm_memory64());\
   JS::Prefs::set_wasm_memory_control(mozilla::StaticPrefs::javascript_options_wasm_memory_control());\
+  JS::Prefs::set_wasm_memory_debugging(mozilla::StaticPrefs::javascript_options_wasm_memory_debugging());\
   JS::Prefs::setAtStartup_wasm_moz_intgemm(mozilla::StaticPrefs::javascript_options_wasm_moz_intgemm());\
-  JS::Prefs::set_wasm_multi_memory(mozilla::StaticPrefs::javascript_options_wasm_multi_memory());\
   JS::Prefs::set_wasm_relaxed_simd(mozilla::StaticPrefs::javascript_options_wasm_relaxed_simd());\
   JS::Prefs::setAtStartup_wasm_simd_avx(mozilla::StaticPrefs::javascript_options_wasm_simd_avx());\
-  JS::Prefs::set_wasm_tail_calls(mozilla::StaticPrefs::javascript_options_wasm_tail_calls());\
+  JS::Prefs::set_wasm_stack_switching(mozilla::StaticPrefs::javascript_options_wasm_stack_switching());\
   JS::Prefs::set_wasm_test_serialization(mozilla::StaticPrefs::javascript_options_wasm_test_serialization());\
   JS::Prefs::set_wasm_trace_api(mozilla::StaticPrefs::javascript_options_wasm_trace_api());\
   JS::Prefs::set_wasm_unroll_factor(mozilla::StaticPrefs::javascript_options_wasm_unroll_factor());\
   JS::Prefs::set_wasm_unroll_loops(mozilla::StaticPrefs::javascript_options_wasm_unroll_loops());\
+  JS::Prefs::set_wasm_wide_arithmetic(mozilla::StaticPrefs::javascript_options_wasm_wide_arithmetic());\
 
 
 #define SET_NON_STARTUP_JS_PREFS_FROM_BROWSER_PREFS \
   JS::Prefs::set_dom_alloc_site(mozilla::StaticPrefs::javascript_options_dom_alloc_site());\
-  JS::Prefs::set_experimental_dictionary_teleporting(mozilla::StaticPrefs::javascript_options_experimental_dictionary_teleporting());\
+  JS::Prefs::set_ducktyped_errors(mozilla::StaticPrefs::javascript_options_ducktyped_errors());\
   JS::Prefs::set_experimental_error_capture_stack_trace(mozilla::StaticPrefs::javascript_options_experimental_error_capture_stack_trace());\
   JS::Prefs::set_experimental_error_iserror(mozilla::StaticPrefs::javascript_options_experimental_error_iserror());\
-  JS::Prefs::set_experimental_import_attributes(mozilla::StaticPrefs::javascript_options_experimental_import_attributes());\
-  JS::Prefs::set_experimental_json_parse_with_source(mozilla::StaticPrefs::javascript_options_experimental_json_parse_with_source());\
-  JS::Prefs::set_experimental_shadow_realms(mozilla::StaticPrefs::javascript_options_experimental_shadow_realms());\
+  JS::Prefs::set_experimental_explicit_resource_management(mozilla::StaticPrefs::javascript_options_experimental_explicit_resource_management());\
+  JS::Prefs::set_experimental_import_text(mozilla::StaticPrefs::javascript_options_experimental_import_text());\
+  JS::Prefs::set_experimental_legacy_regexp(mozilla::StaticPrefs::javascript_options_experimental_legacy_regexp());\
+  JS::Prefs::set_experimental_self_hosted_cache(mozilla::StaticPrefs::javascript_options_experimental_self_hosted_cache());\
+  JS::Prefs::set_experimental_source_phase_imports(mozilla::StaticPrefs::javascript_options_experimental_source_phase_imports());\
+  JS::Prefs::set_tests_fuzzing_unsafe_pref(mozilla::StaticPrefs::javascript_options_tests_fuzzing_unsafe_pref());\
   JS::Prefs::set_tests_uint32_pref(mozilla::StaticPrefs::javascript_options_tests_uint32_pref());\
   JS::Prefs::set_use_fdlibm_for_sin_cos_tan(mozilla::StaticPrefs::javascript_options_use_fdlibm_for_sin_cos_tan());\
   JS::Prefs::set_warn_asmjs_deprecation(mozilla::StaticPrefs::javascript_options_warn_asmjs_deprecation());\
   JS::Prefs::set_wasm_branch_hinting(mozilla::StaticPrefs::javascript_options_wasm_branch_hinting());\
   JS::Prefs::set_wasm_call_ref_inlining(mozilla::StaticPrefs::javascript_options_wasm_call_ref_inlining());\
   JS::Prefs::set_wasm_call_ref_inlining_percent(mozilla::StaticPrefs::javascript_options_wasm_call_ref_inlining_percent());\
+  JS::Prefs::set_wasm_compact_imports(mozilla::StaticPrefs::javascript_options_wasm_compact_imports());\
+  JS::Prefs::set_wasm_components(mozilla::StaticPrefs::javascript_options_wasm_components());\
+  JS::Prefs::set_wasm_cont_stack_arena_capacity(mozilla::StaticPrefs::javascript_options_wasm_cont_stack_arena_capacity());\
+  JS::Prefs::set_wasm_cont_stack_size(mozilla::StaticPrefs::javascript_options_wasm_cont_stack_size());\
   JS::Prefs::set_wasm_direct_inlining(mozilla::StaticPrefs::javascript_options_wasm_direct_inlining());\
-  JS::Prefs::set_wasm_gc(mozilla::StaticPrefs::javascript_options_wasm_gc());\
+  JS::Prefs::set_wasm_exception_force_stack_trace(mozilla::StaticPrefs::javascript_options_wasm_exception_force_stack_trace());\
   JS::Prefs::set_wasm_inlining_level(mozilla::StaticPrefs::javascript_options_wasm_inlining_level());\
   JS::Prefs::set_wasm_js_promise_integration(mozilla::StaticPrefs::javascript_options_wasm_js_promise_integration());\
-  JS::Prefs::set_wasm_js_string_builtins(mozilla::StaticPrefs::javascript_options_wasm_js_string_builtins());\
   JS::Prefs::set_wasm_lazy_tiering(mozilla::StaticPrefs::javascript_options_wasm_lazy_tiering());\
-  JS::Prefs::set_wasm_lazy_tiering_for_gc(mozilla::StaticPrefs::javascript_options_wasm_lazy_tiering_for_gc());\
   JS::Prefs::set_wasm_lazy_tiering_level(mozilla::StaticPrefs::javascript_options_wasm_lazy_tiering_level());\
   JS::Prefs::set_wasm_lazy_tiering_synchronous(mozilla::StaticPrefs::javascript_options_wasm_lazy_tiering_synchronous());\
-  JS::Prefs::set_wasm_memory64(mozilla::StaticPrefs::javascript_options_wasm_memory64());\
   JS::Prefs::set_wasm_memory_control(mozilla::StaticPrefs::javascript_options_wasm_memory_control());\
-  JS::Prefs::set_wasm_multi_memory(mozilla::StaticPrefs::javascript_options_wasm_multi_memory());\
+  JS::Prefs::set_wasm_memory_debugging(mozilla::StaticPrefs::javascript_options_wasm_memory_debugging());\
   JS::Prefs::set_wasm_relaxed_simd(mozilla::StaticPrefs::javascript_options_wasm_relaxed_simd());\
-  JS::Prefs::set_wasm_tail_calls(mozilla::StaticPrefs::javascript_options_wasm_tail_calls());\
+  JS::Prefs::set_wasm_stack_switching(mozilla::StaticPrefs::javascript_options_wasm_stack_switching());\
   JS::Prefs::set_wasm_test_serialization(mozilla::StaticPrefs::javascript_options_wasm_test_serialization());\
   JS::Prefs::set_wasm_trace_api(mozilla::StaticPrefs::javascript_options_wasm_trace_api());\
   JS::Prefs::set_wasm_unroll_factor(mozilla::StaticPrefs::javascript_options_wasm_unroll_factor());\
   JS::Prefs::set_wasm_unroll_loops(mozilla::StaticPrefs::javascript_options_wasm_unroll_loops());\
+  JS::Prefs::set_wasm_wide_arithmetic(mozilla::StaticPrefs::javascript_options_wasm_wide_arithmetic());\
 
 
 
